@@ -1,5 +1,6 @@
 package studio.credson.syntaxdex.data.repository
 
+import android.util.Log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import studio.credson.syntaxdex.data.local.dao.CreatureDao
@@ -46,11 +47,11 @@ class CreatureRepositoryImpl @Inject constructor(
 
     override suspend fun getTodaySession(): List<Creature> {
         val now = System.currentTimeMillis()
-        val due = creatureDao.getDueForReview(now, 5)
-        val dueIds = due.map { it.id }.toSet()
+        val due = creatureDao.getDueForReview(now, 7)
         val new = creatureDao.getNewCreatures(10)
-            .filter { it.id !in dueIds }
-            .take(5)
+        Log.d("SESSION", "Nouvelles créatures: ${new.size}")
+        Log.d("SESSION", "IDs: ${new.map { it.id }}")
+        Log.d("SESSION", "Noms: ${new.map { it.name }}")
         return (due + new)
             .distinctBy { it.id }
             .shuffled()

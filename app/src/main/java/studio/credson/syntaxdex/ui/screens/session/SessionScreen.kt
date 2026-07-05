@@ -31,7 +31,7 @@ fun SessionScreen(
     val lastAnswerCorrect by viewModel.lastAnswerCorrect.collectAsState()
 
     val totalCreatures = viewModel.totalCreatures
-    val creature = viewModel.currentCreature
+    val creature by viewModel.currentCreature.collectAsState()
 
     LaunchedEffect(sessionComplete) {
         if (sessionComplete) {
@@ -57,6 +57,7 @@ fun SessionScreen(
                     modifier = Modifier.align(Alignment.Center)
                 )
             } else if (creature != null && !sessionComplete) {
+                val currentCreature = creature!!
                 Column(
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -88,17 +89,17 @@ fun SessionScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.End
                                     ) {
-                                        RarityBadge(rarity = creature.rarity)
+                                        RarityBadge(rarity = currentCreature.rarity)
                                     }
                                     Spacer(modifier = Modifier.weight(1f))
                                     Text(
-                                        text = creature.name,
+                                        text = currentCreature.name,
                                         fontSize = 32.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White
                                     )
                                     Text(
-                                        text = creature.fullName,
+                                        text = currentCreature.fullName,
                                         fontSize = 14.sp,
                                         color = Color(0xFF9E9E9E),
                                         fontStyle = FontStyle.Italic
@@ -143,11 +144,11 @@ fun SessionScreen(
                                         horizontalArrangement = Arrangement.End,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        RarityBadge(rarity = creature.rarity)
+                                        RarityBadge(rarity = currentCreature.rarity)
                                     }
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Text(
-                                        text = creature.shortDef,
+                                        text = currentCreature.shortDef,
                                         fontSize = 20.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White,
@@ -182,7 +183,7 @@ fun SessionScreen(
 
                         SessionStep.RESULT -> {
                             CaptureScreen(
-                                creatureName = creature.name,
+                                creatureName = currentCreature.name,
                                 wasCorrect = lastAnswerCorrect,
                                 onAnimationFinished = { viewModel.onNextCreature() }
                             )

@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import studio.credson.syntaxdex.data.repository.CreatureRepository
 import studio.credson.syntaxdex.data.repository.UserRepository
@@ -46,8 +49,14 @@ class SessionViewModel @Inject constructor(
     val totalCreatures: Int
         get() = _creatures.value.size
 
-    val currentCreature: Creature?
-        get() = _creatures.value.getOrNull(_currentIndex.value)
+    val currentCreature: StateFlow<Creature?> =
+        combine(_creatures, _currentIndex) { list, index ->
+            list.getOrNull(index)
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            null
+        )
 
     init {
         viewModelScope.launch {
@@ -59,7 +68,7 @@ class SessionViewModel @Inject constructor(
     }
 
     private fun generateOptions() {
-        val current = currentCreature ?: return
+        val current = currentCreature.value ?: return
         
         val correct = current.name
         val wrongPool = allCreatureNames
@@ -84,7 +93,7 @@ class SessionViewModel @Inject constructor(
     fun onAnswerSelected(option: QCMOption) {
         _lastAnswerCorrect.value = option.isCorrect
         viewModelScope.launch {
-            currentCreature?.let { creature ->
+            currentCreature.value?.let { creature ->
                 creatureRepository.recordAnswer(
                     creature = creature,
                     wasCorrect = option.isCorrect,

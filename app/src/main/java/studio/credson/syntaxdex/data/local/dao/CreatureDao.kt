@@ -16,10 +16,25 @@ interface CreatureDao {
     @Query("SELECT * FROM creatures WHERE worldId = :worldId")
     fun getByWorld(worldId: String): Flow<List<CreatureEntity>>
 
-    @Query("SELECT * FROM creatures WHERE nextReviewDate <= :now AND isCaptured = 1 ORDER BY nextReviewDate ASC LIMIT :limit")
-    suspend fun getDueForReview(now: Long, limit: Int = 10): List<CreatureEntity>
+    @Query("""
+        SELECT * FROM creatures 
+        WHERE isCaptured = 1 
+        AND nextReviewDate <= :now 
+        ORDER BY nextReviewDate ASC 
+        LIMIT :limit
+    """)
+    suspend fun getDueForReview(
+        now: Long, 
+        limit: Int = 7
+    ): List<CreatureEntity>
 
-    @Query("SELECT * FROM creatures WHERE isCaptured = 0 ORDER BY rarityOrdinal ASC LIMIT :limit")
+    @Query("""
+        SELECT * FROM creatures 
+        WHERE isCaptured = 0 
+        AND nextReviewDate = 0
+        ORDER BY rarityOrdinal ASC 
+        LIMIT :limit
+    """)
     suspend fun getNewCreatures(limit: Int = 5): List<CreatureEntity>
 
     @Update
