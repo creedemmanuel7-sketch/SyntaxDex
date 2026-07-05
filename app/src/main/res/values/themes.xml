@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.SyntaxDex" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.SyntaxDex.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0D0D1A</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.SyntaxDex</item>
+    </style>
+
+</resources>
